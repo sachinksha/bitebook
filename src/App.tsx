@@ -1,25 +1,16 @@
-// @ts-nocheck
-import { useState } from "react";
-import "./styles/globals.css";
-import * as XLSX from "xlsx";
-import Chart from "chart.js/auto";
+import { useState } from 'react';
+import type { JSX } from 'react';
+import './styles/globals.css';
 
-window.XLSX = XLSX;
-window.Chart = Chart;
+import { useFoodData, useToast, useMealContext } from './hooks';
+import { AppContext, ToastContext, MealContext, useAuth } from './context/contexts';
+import { GlobalStyles, Datalists, Toast } from './components/primitives';
+import { Header } from './components/layout';
+import { LogView, HistoryView, InsightsView, DataView } from './components/views';
 
-import { useFoodData, useToast, useMealContext } from "./hooks/index.js";
-import { AppContext, ToastContext, MealContext, useAuth } from "./context/contexts.js";
-import { GlobalStyles, Datalists } from "./components/primitives/index.js";
-import { Header } from "./components/layout/index.js";
-import {
-  LogView,
-  HistoryView,
-  InsightsView,
-  DataView,
-} from "./components/views/index.js";
-import { Toast } from "./components/primitives/index.js";
+type ViewKey = 'log' | 'history' | 'insights' | 'data';
 
-const views = {
+const views: Record<ViewKey, JSX.Element> = {
   log: <LogView />,
   history: <HistoryView />,
   insights: <InsightsView />,
@@ -27,30 +18,30 @@ const views = {
 };
 
 export default function BiteBook() {
-  const { user, loading, login, authError } = useAuth();
+  const auth = useAuth();
   const foodData = useFoodData();
   const { toast, show } = useToast();
   const mealContext = useMealContext();
-  const [active, setActive] = useState("log");
+  const [active, setActive] = useState<ViewKey>('log');
 
-  if (loading) {
-    return <div style={{ padding: 32, textAlign: "center" }}>Loading…</div>;
+  if (auth?.loading === true) {
+    return <div>Loading…</div>;
   }
 
-  if (!user) {
+  if (auth?.user == null) {
     return (
-      <div style={{ textAlign: "center", padding: "50px" }}>
+      <div style={{ textAlign: 'center', padding: '50px' }}>
         <h1>Welcome to BiteBook</h1>
         <p>Please log in with Google to access your meal data.</p>
         <button
-          onClick={login}
-          style={{ padding: "10px 20px", fontSize: "16px", cursor: "pointer" }}
+          onClick={() => void auth?.login()}
+          style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer' }}
         >
           Login with Google
         </button>
-        {authError && (
-          <div style={{ marginTop: 18, color: "#d33", maxWidth: 520, margin: "18px auto 0" }}>
-            <strong>Authentication issue:</strong> {authError}
+        {auth?.authError != null && (
+          <div style={{ marginTop: 18, color: '#d33', maxWidth: 520, margin: '18px auto 0' }}>
+            <strong>Authentication issue:</strong> {auth.authError}
           </div>
         )}
       </div>
@@ -71,11 +62,11 @@ export default function BiteBook() {
             streak={foodData.streak}
             total={foodData.data.length}
             active={active}
-            onSwitch={setActive}
+            onSwitch={(tab) => setActive(tab as ViewKey)}
           />
 
-          <main style={{ maxWidth: 960, margin: "0 auto", padding: "12px 8px 48px" }}>
-            <div key={active} className="bb-view-animate">
+          <main style={{ maxWidth: 960, margin: '0 auto', padding: '12px 8px 48px' }}>
+            <div key={active} style={{ animation: 'fadeUp .25s ease both' }}>
               {views[active]}
             </div>
           </main>
