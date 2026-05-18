@@ -47,12 +47,6 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       } else {
         root.setAttribute('data-theme', t);
       }
-
-      console.log(
-        'Applied theme:',
-        t,
-        root.getAttribute('data-theme'),
-      );
     };
 
     applyTheme(theme);
