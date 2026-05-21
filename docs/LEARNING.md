@@ -1,6 +1,6 @@
 # BiteBook Learning Guide
 
-This guide uses the BiteBook project to teach modern web development concepts with React, JavaScript, and Firebase.
+This guide uses the BiteBook project to teach modern web development concepts with Vue.js 3, Pinia, JavaScript, and Firebase.
 
 ## 1. What this app does
 
@@ -62,63 +62,37 @@ Firebase is used for backend services without building a custom server:
 This app uses Firestore to store user-specific meal documents and secure them with Firebase rules.
 
 ### Modern JavaScript
-The codebase uses modern JavaScript (ES2020+):
-- modules with `import` / `export`
-- arrow functions: `() => {}`
-- async/await for asynchronous code
-- destructuring: `const { user } = useAuth()`
-- optional chaining and default values
-- template literals: `` `Hello ${name}` ``
+The codebase uses modern JavaScript (ES2020+) and TypeScript for type safety.
 
 ## 3. Architecture overview
 
 ### Data flow
 1. User logs in with Google
-2. `useFoodData` fetches meals from Firestore for that user
-3. Components read meal data through `AppContext`
-4. User actions call functions like `saveMeal` and `updateEntry`
-5. These functions update Firestore and local React state
-
-This is a common pattern for modern web apps: local state mirrors remote state.
+2. `authStore.initAuth()` sets up Firebase auth listener
+3. When user logs in, `foodStore.fetchData()` loads meals from Firestore
+4. Components access data via `useFoodStore()` or `useFoodData()`
+5. User actions call store methods like `saveMeal`
+6. Store methods update Firestore and local Pinia state
 
 ### File structure
-- `src/main.jsx` mounts the React app
-- `src/App.jsx` composes providers and views
-- `src/context/` contains shared context providers
-- `src/hooks/` contains reusable logic hooks
-- `src/components/` contains UI components
-- `src/utils/` contains utility helpers
+- `src/main.ts` - Vue app entry point with Pinia
+- `src/App.vue` - root component
+- `src/stores/` - Pinia stores for state management
+- `src/composables/` - reusable Vue composables
+- `src/components/` - Vue components
+- `src/utils/` - utility helpers
 
 ## 4. Important files explained
 
 ### `src/main.jsx`
-This is the app entry point. It initializes React and wraps the app in `AuthProvider`.
+This is the apts`
+Mounts the Vue app with Pinia state management.
 
-### `src/App.jsx`
-This file:
-- reads auth state from `useAuth`
-- protects the app behind login
-- provides contexts for the rest of the app
-- renders the main views based on the selected tab
+### `src/App.vue`
+Root component that shows login screen and renders views.
 
-### `src/context/AuthProvider.jsx`
-This file sets up Firebase Auth and exposes:
-- `user` object
-- `loading` state
-- `login()` and `logout()` functions
-
-### `src/hooks/useFoodData.js`
-This hook manages meal data and Firestore interactions:
-- fetches user meals on login
-- saves, updates, deletes, and replaces meal documents
-- computes suggestions and streaks with `useMemo`
-
-### `src/hooks/useMealContext.js`
-This hook stores small UI state in `sessionStorage` so user selections persist during a browser session.
-
-### `src/utils/persistence.js`
-This utility originally handled browser local storage and now safely falls back if storage is unavailable.
-
+### `src/stores/authStore.ts`
+Manages Firebase authentication state and methods
 ## 5. Deployment and hosting
 
 The app uses Vite for development and build tooling.
@@ -147,12 +121,13 @@ Instead of large data tables that require horizontal scrolling on phones, BiteBo
 
 **Responsive card layout example:**
 - Mobile: 1 column of full-width history cards
-- Tablet: 2 columns for denser screens
-- Desktop: 3 columns for richer overview
-- Each card shows date, meal icon, meal type badge, dish, and quick action controls
+- Tablet: 2 columns for 
 
-**History View example:**
-- Old: 8-column table with all details visible (overwhelming on phones)
+- Vue.js docs: https://vuejs.org/
+- Pinia docs: https://pinia.vuejs.org/
+- Firebase docs: https://firebase.google.com/docs
+- JavaScript: https://javascript.info
+- Vitelumn table with all details visible (overwhelming on phones)
 - New: Collapsible entry cards grouped by date
   - Summary row: meal icon + name + type badge + dish
   - Click to expand: show preparedBy, made-by, order type
