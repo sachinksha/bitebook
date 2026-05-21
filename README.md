@@ -1,186 +1,211 @@
-# 🥗 BiteBook
+# BiteBook 🥗
 
-BiteBook is a modern React web application for tracking daily meals. It demonstrates modern web development best practices with React, Firebase, and Vite while providing real, user-facing functionality.
+BiteBook is a personal daily meal journal — a Progressive Web App that lets you log, browse, and analyse what you eat every day. Built with **Vue 3** and **Firebase**.
 
-## Project overview
+---
 
-BiteBook allows users to:
-- Log breakfast, lunch, and dinner entries
-- Mark meals as home-cooked, ordered, or skipped
-- Store and retrieve data securely per user via Firebase
-- View meal history, filter and sort entries, and analyze insights
-- Import and export data using Excel files
-- Login with Google using Firebase Authentication
+## Features
 
-## Why this project is educational
+- **Daily Log** — Record Breakfast, Lunch, and Dinner for any date
+- **Entry types** — Home-cooked, Ordered (dine-in or delivery), or Skipped
+- **Drag-and-drop** — Drag a recent meal chip onto a meal slot to pre-fill it
+- **History** — Scrollable history with inline editing and filter/sort
+- **Insights** — Charts, top dishes, streaks, and ordered-vs-home breakdown
+- **Data Manager** — Export CSV / XLSX, import CSV, clear all data
+- **Dark / light / system** theme toggle
+- **Google Auth** — Sign in with Google; data is synced to Firestore per user
 
-This repo is designed to teach several important web development concepts:
-- React component architecture and hooks
-- Context-based state sharing
-- Cloud backend integration using Firebase Auth and Firestore
-- Build tooling with Vite
-- Error handling and mobile-safe storage fallbacks
-- Deployment on Vercel
+---
 
-## Live demo
+## Tech Stack
 
-The app is deployed at:
-- https://bitebook-six.vercel.app/
+| Layer | Library |
+|---|---|
+| UI framework | Vue 3 (Composition API, `<script setup>`) |
+| State management | Pinia |
+| Build tool | Vite 6 |
+| Types | TypeScript 5.7 |
+| Auth + DB | Firebase (Auth, Firestore) |
+| Charts | Chart.js |
+| Export | XLSX |
+| Fonts | Source Sans 3 (Google Fonts) |
 
-## Feature summary
+---
 
-### Meal logging
-- Log meal descriptions with meal type, status, and preparation details
-- Support home cooking, restaurant orders, and skipped meals
-- Add order details for outside food (dine-in or delivery)
-- Quickly reuse previous meal entries with drag-and-drop suggestions
+## Getting Started
 
-### Data management
-- Export meal history to an Excel file
-- Import meal data from Excel using a template structure
-- Replace all existing data with imported rows
-- Clear your meal logs entirely for the signed-in user
+### 1. Install dependencies
 
-### Insights and visualizations
-- View meal activity through history and insights
-- View history with edit and delete options and rich filter/sort controls
-- Analyze top dishes and meal patterns
-- Track who cooks most often and how frequently items are repeated
-
-## Technology stack
-
-- **React 19** — component-driven UI
-- **Vite** — fast dev server and build tool
-- **Firebase Auth** — Google login and authentication
-- **Firebase Firestore** — cloud database for meal storage
-- **Chart.js** — data visualization
-- **XLSX** — Excel import/export
-- **Vercel** — deployment platform
-
-## File structure
-
-Important files and folders:
-- `src/main.jsx` — entry point, mounts the React app, wraps it in `AuthProvider`
-- `src/App.jsx` — root app component, user gating, view rendering
-- `src/context/` — shared React contexts and authentication provider
-- `src/hooks/` — custom hook logic for data and UI state
-- `src/components/` — UI building blocks and page views
-- `src/utils/` — helper functions for persistence and formatting
-- `src/firebase.js` — Firebase project initialization
-- `docs/LEARNING.md` — in-depth documentation and learning guide
-
-## Setup and running locally
-
-Install dependencies:
 ```bash
 npm install
+# or
+pnpm install
 ```
 
-Run the development server:
+### 2. Set up Firebase
+
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com)
+2. Enable **Google sign-in** under Authentication → Sign-in method
+3. Enable **Firestore Database**
+4. Copy your Firebase config and add it to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Then fill in your actual values in `.env`.
+
+### 3. Add Firestore indexes
+
+In the Firebase console, go to Firestore → Indexes and create a composite index:
+
+- **Collection**: `meals`
+- **Fields**: `userId ASC`, `date DESC`
+
+Or deploy the `firestore.indexes.json` if you have the Firebase CLI:
+
+```bash
+firebase deploy --only firestore:indexes
+```
+
+### 4. Add your domain to Firebase Auth
+
+Under Authentication → Settings → Authorised domains, add `localhost` (already there) and your production domain.
+
+### 5. Run the dev server
+
 ```bash
 npm run dev
 ```
 
-Build the production bundle:
-```bash
-npm run build
+Open [http://localhost:5173](http://localhost:5173).
+
+---
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start Vite dev server |
+| `npm run build` | Type-check + build for production |
+| `npm run type-check` | TypeScript type-check only |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run lint:fix` | Fix auto-fixable lint issues |
+
+---
+
+## Project Structure
+
+```
+src/
+├── main.ts              # App entry point
+├── App.vue              # Root component with auth gate + routing
+├── firebase.ts          # Firebase app initialisation
+├── types.ts             # Shared TypeScript types
+├── styles/
+│   └── app.css          # Global CSS variables (light + dark theme) & component styles
+├── utils/
+│   ├── dateUtils.ts     # Date helpers (today, fmtLong, daysAgo, …)
+│   └── persistence.ts   # localStorage helpers + v1→v3 migration
+├── stores/              # Pinia stores (replaces React Context + hooks)
+│   ├── auth.ts          # Firebase Auth (Google sign-in / sign-out)
+│   ├── food.ts          # Meal CRUD against Firestore + derived state
+│   ├── meal.ts          # Temporary meal-context state (sessionStorage)
+│   ├── theme.ts         # Light / dark / system theme with localStorage
+│   └── toast.ts         # Short-lived toast notifications
+└── components/
+    ├── layout/
+    │   └── AppHeader.vue  # Sticky header, tab navigation, auth controls
+    ├── primitives/        # Reusable low-level UI components
+    │   ├── AppBtn.vue
+    │   ├── AppCard.vue
+    │   ├── AppDatalists.vue
+    │   ├── AppDivider.vue
+    │   ├── AppField.vue
+    │   ├── AppInput.vue
+    │   ├── AppModal.vue
+    │   ├── AppSelect.vue
+    │   ├── AppToast.vue
+    │   ├── EmptyState.vue
+    │   ├── EntryBadge.vue
+    │   ├── SectionHeading.vue
+    │   └── TypePills.vue
+    ├── features/          # Domain-specific feature components
+    │   ├── EditModal.vue
+    │   ├── FilterSortModal.vue
+    │   ├── InsightChip.vue
+    │   ├── MealCard.vue
+    │   └── RecentMealsPanel.vue
+    └── views/             # Top-level tab views
+        ├── LogView.vue
+        ├── HistoryView.vue
+        ├── InsightsView.vue
+        └── DataView.vue
 ```
 
-Preview the production build locally:
-```bash
-npm run preview
-```
+---
 
-## Firebase setup
+## Key Design Decisions
 
-To run the app with Firebase locally:
-1. Create a Firebase project at https://console.firebase.google.com/
-2. Enable Google authentication in `Authentication` -> `Sign-in method`
-3. Create a Firestore database in your Firebase project
-4. Add your Vercel or local domain under `Authentication` -> `Authorized domains`
-5. Update `src/firebase.js` with your Firebase config values
+- **Pinia over Vuex** — Pinia is the official Vue 3 state library; its composable store pattern maps directly onto the Composition API.
+- **No router** — BiteBook is a single-page app with tab-based navigation managed entirely in `App.vue` with a reactive `active` ref.
+- **CSS variables for theming** — All colours are declared as `--bb-*` custom properties in `src/styles/app.css`; the `[data-theme="dark"]` selector overrides them for dark mode. No Tailwind, no CSS-in-JS.
+- **Contract-first Firestore** — Each document in the `meals` collection is typed via `MealEntry`; Pinia actions are the only mutation layer, keeping network code out of components.
+- **Drag-to-fill** — The HTML Drag and Drop API transfers a `MealEntryInput` JSON payload from recent meal chips to meal card drop zones.
 
-Example `src/firebase.js` config:
-```js
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID",
-};
-```
-
-### Firestore security rules
-
-Use these rules to ensure users only access their own meals:
-```js
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /meals/{meal} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-    }
-  }
-}
-```
+---
 
 ## Deployment
 
-This app is ready for Vercel deployment and currently lives at:
-- https://bitebook-six.vercel.app/
+Build a production bundle:
 
-The Vercel deployment uses the `main` branch and automatically rebuilds when updated.
-
-## Learning resources
-
-This repo is not just an app — it is also a learning resource.
-- React docs: https://react.dev/
-- JavaScript guide: https://javascript.info/
-- Firebase docs: https://firebase.google.com/docs
-- Vite docs: https://vitejs.dev/
-
-## Learn from this project
-
-For a deeper explanation of the app architecture and concepts used here, read:
-- [docs/LEARNING.md](docs/LEARNING.md)
-
-## Useful commands
-
-### Local development
-```bash
-npm run dev
-```
-
-### Production build
 ```bash
 npm run build
 ```
 
-### Preview production build
+The output in `dist/` is a fully static set of HTML + JS + CSS files. Deploy it to any static host (Vercel, Netlify, Firebase Hosting, GitHub Pages, Cloudflare Pages, etc.).
+
+**Firebase Hosting** example:
+
 ```bash
-npm run preview
+npm install -g firebase-tools
+firebase login
+firebase init hosting   # point to the dist/ folder
+npm run build
+firebase deploy
 ```
 
-### Serve built app locally
-```bash
-npx serve dist 3000
-```
+---
 
-## Notes
+## Environment Variables
 
-- Google login is required to use the app
-- Meal data is saved per user in Firebase Firestore
-- The app is built with modern React hooks and context
-- Storage fallbacks are included for browsers that restrict session/local storage
+All variables must be prefixed with `VITE_` so Vite includes them in the client bundle.
 
-## Contributing ideas
+| Variable | Description |
+|---|---|
+| `VITE_FIREBASE_API_KEY` | Firebase Web API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Auth domain (e.g. `project.firebaseapp.com`) |
+| `VITE_FIREBASE_PROJECT_ID` | Firestore project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Storage bucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Cloud Messaging sender ID |
+| `VITE_FIREBASE_APP_ID` | Firebase app ID |
+| `VITE_FIREBASE_MEASUREMENT_ID` | Google Analytics measurement ID (optional) |
 
-If you want to extend this project, possible improvements include:
-- adding offline caching
-- using React Router for deeper navigation
-- adding user settings/profile pages
-- using server-side rendering or serverless functions
-- improving import validation and error handling
+---
+
+## Contributing
+
+1. Fork the repo
+2. `npm install`
+3. Copy `.env.example` → `.env` and fill in your Firebase config
+4. `npm run dev`
+5. Submit a PR with a clear description of your change
+
+Please run `npm run lint` before opening a PR.
+
+---
+
+## License
+
+MIT

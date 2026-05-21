@@ -1,246 +1,398 @@
-# BiteBook Learning Guide
+# BiteBook — Vue 3 Learning Reference
 
-This guide uses the BiteBook project to teach modern web development concepts with React, JavaScript, and Firebase.
+This document maps the patterns used in BiteBook to the Vue 3 / Pinia ecosystem. Use it as a quick-reference for concepts you can find in the actual source code.
 
-## 1. What this app does
+---
 
-BiteBook is a meal logging app with the following capabilities:
-- Log daily meals for breakfast, lunch, and dinner
-- Track whether meals are home-cooked, ordered, or skipped
-- Persist data in Firebase Firestore per authenticated user
-- Authenticate users using Google OAuth via Firebase Auth
-- View history and insights about meal patterns
-- Import and export data through Excel files
+## 1. Composition API & `<script setup>`
 
-## 2. Core web development concepts
+BiteBook uses the modern `<script setup>` sugar throughout. Every component file has this shape:
 
-### Single-Page Application (SPA)
-The app is a SPA built with React. A SPA loads once and updates the UI dynamically in the browser without full page reloads.
+```vue
+<script setup lang="ts">
+import { ref, computed } from 'vue';
 
-Why it matters:
-- Better user experience
-- Faster interaction
-- State stays in memory between view changes
+// props declared with defineProps
+const props = defineProps<{ title: string; count?: number }>();
 
-Learn more:
-- https://react.dev/learn
-- https://javascript.info/intro
+// emits declared with defineEmits
+const emit = defineEmits<{ update: [value: string]; close: [] }>();
 
-### React components
-The app is composed of reusable components:
-- `App.jsx` is the root component
-- `Header.jsx`, `LogView.jsx`, `HistoryView.jsx`, `InsightsView.jsx`, `DataView.jsx`
-- Presentational and stateful components are separated for clarity
+// local reactive state
+const isOpen = ref(false);
 
-Components are built with JSX, a syntax that mixes JavaScript and HTML-like markup.
+// derived state
+const doubled = computed(() => (props.count ?? 0) * 2);
+</script>
 
-### React hooks
-React hooks are the main way this app manages behavior and state:
-- `useState` holds local component state
-- `useEffect` runs side effects, such as fetching data
-- `useMemo` computes derived values efficiently
-- `useCallback` memoizes callback functions
-
-Important rules:
-- Only call hooks at the top level of a React function component
-- Don’t call hooks inside loops, conditionals, or nested functions
-
-### React Context
-The app uses React Context to share state and behavior across components:
-- `AppContext` provides meal data and actions like `saveMeal`
-- `ToastContext` provides the toast notification API
-- `MealContext` stores transient UI state for the meal entry form
-- `AuthContext` provides authentication state and methods
-
-Context helps avoid "prop drilling" by making values available to many nested components.
-
-### Firebase integration
-Firebase is used for backend services without building a custom server:
-- `firebase/auth` authenticates users with Google
-- `firebase/firestore` stores meal entries in the cloud
-
-This app uses Firestore to store user-specific meal documents and secure them with Firebase rules.
-
-### Modern JavaScript
-The codebase uses modern JavaScript (ES2020+):
-- modules with `import` / `export`
-- arrow functions: `() => {}`
-- async/await for asynchronous code
-- destructuring: `const { user } = useAuth()`
-- optional chaining and default values
-- template literals: `` `Hello ${name}` ``
-
-## 3. Architecture overview
-
-### Data flow
-1. User logs in with Google
-2. `useFoodData` fetches meals from Firestore for that user
-3. Components read meal data through `AppContext`
-4. User actions call functions like `saveMeal` and `updateEntry`
-5. These functions update Firestore and local React state
-
-This is a common pattern for modern web apps: local state mirrors remote state.
-
-### File structure
-- `src/main.jsx` mounts the React app
-- `src/App.jsx` composes providers and views
-- `src/context/` contains shared context providers
-- `src/hooks/` contains reusable logic hooks
-- `src/components/` contains UI components
-- `src/utils/` contains utility helpers
-
-## 4. Important files explained
-
-### `src/main.jsx`
-This is the app entry point. It initializes React and wraps the app in `AuthProvider`.
-
-### `src/App.jsx`
-This file:
-- reads auth state from `useAuth`
-- protects the app behind login
-- provides contexts for the rest of the app
-- renders the main views based on the selected tab
-
-### `src/context/AuthProvider.jsx`
-This file sets up Firebase Auth and exposes:
-- `user` object
-- `loading` state
-- `login()` and `logout()` functions
-
-### `src/hooks/useFoodData.js`
-This hook manages meal data and Firestore interactions:
-- fetches user meals on login
-- saves, updates, deletes, and replaces meal documents
-- computes suggestions and streaks with `useMemo`
-
-### `src/hooks/useMealContext.js`
-This hook stores small UI state in `sessionStorage` so user selections persist during a browser session.
-
-### `src/utils/persistence.js`
-This utility originally handled browser local storage and now safely falls back if storage is unavailable.
-
-## 5. Deployment and hosting
-
-The app uses Vite for development and build tooling.
-- `npm run dev`: start live development server
-- `npm run build`: create production bundle
-- `npm run preview`: preview built output
-
-The project is also deployed on Vercel, which is well-suited for React apps and static hosting.
-
-## 6. Learning resources referenced by this project
-
-- React fundamentals: https://react.dev
-- JavaScript language basics: https://javascript.info
-- Firebase docs: https://firebase.google.com/docs
-- Vite docs: https://vitejs.dev
-
-## 7. Information Architecture & Responsive Design
-
-Responsive design ensures web apps work well on phones, tablets, and desktops. BiteBook demonstrates modern patterns for fitting rich information on screens of all sizes.
-
-### Card-based layouts for mobile
-Instead of large data tables that require horizontal scrolling on phones, BiteBook uses **card-based layouts**:
-- Each meal entry becomes a discrete, vertically-stacking card
-- Cards have generous padding and touch-friendly tap targets (44px minimum height)
-- Visual hierarchy guides the eye: meal type → dish name → details → actions
-
-**Responsive card layout example:**
-- Mobile: 1 column of full-width history cards
-- Tablet: 2 columns for denser screens
-- Desktop: 3 columns for richer overview
-- Each card shows date, meal icon, meal type badge, dish, and quick action controls
-
-**History View example:**
-- Old: 8-column table with all details visible (overwhelming on phones)
-- New: Collapsible entry cards grouped by date
-  - Summary row: meal icon + name + type badge + dish
-  - Click to expand: show preparedBy, made-by, order type
-  - Action buttons: edit, delete
-- Mobile: Single-column stacked cards with large touch targets
-- Desktop: Same layout (no multi-column squeeze)
-
-### CSS Grid for responsive layouts
-CSS Grid is powerful for responsive layouts without media queries on every element:
-
-```css
-.calendar-grid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 640px) {
-  .calendar-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .calendar-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
+<template>
+  <div>{{ props.title }}</div>
+</template>
 ```
 
-This single breakpoint rule handles responsive layout for all children. Compare to flexbox, which often needs more media queries.
+**Why `<script setup>`?**  
+- Less boilerplate than the Options API
+- Top-level `ref` / `computed` / `watch` are automatically returned to the template
+- TypeScript inference works out of the box
 
-### Information hierarchy & progressive disclosure
-Too much information overwhelms users. BiteBook uses **progressive disclosure** (show summary, hide details):
-- History entries show only: meal icon + name + badge + dish
-- User clicks to expand and see: preparedBy, made-by type, order type
-- All edit/delete actions in the expanded section
+**Where to look in BiteBook**: every `.vue` file under `src/components/`.
 
-This pattern scales to phones without overwhelming the screen.
+---
 
-### Touch-friendly UI
-Phones use touch, not mouse. BiteBook applies touch-friendly principles:
-- Minimum tap target: 44×44px (CSS `min-height: 44px`)
-- Padding around interactive elements to avoid accidental taps
-- No hover states on mobile (touch devices don't hover)
-- Clear, large icons (meal emojis: 🌅 ☀️ 🌙)
+## 2. Reactivity: `ref` vs `reactive` vs `computed`
 
-### Learning from Amazon mobile design
-Amazon's mobile app demonstrates how to fit large amounts of information on small screens:
-1. **Information density**: Show key data (price, rating) at a glance; hide details behind layers
-2. **Card-based layout**: Each product is a card with image, title, price, rating
-3. **Scroll, don't horizontally swipe**: Mobile is vertical; horizontal scroll is confusing
-4. **Progressive disclosure**: Click cards to expand details; modals for complex interactions
-5. **Consistent spacing**: Generous gaps between cards make touch targets clear
+| Primitive | Type | Use when |
+|---|---|---|
+| `ref(value)` | `Ref<T>` | Wrapping primitives (strings, numbers, booleans) |
+| `computed(() => …)` | `ComputedRef<T>` | Derived / memoised values |
+| `reactive(obj)` | `Reactive<T>` | Whole objects (rarely needed with Pinia) |
 
-BiteBook applies these patterns:
-- Cards stack vertically (no horizontal scroll)
-- Key info (date, meal type) visible on first glance
-- Details revealed on tap
-- Consistent spacing with CSS Grid gap
+BiteBook almost exclusively uses `ref` and `computed`. Deep objects live in Pinia stores.
 
-### Responsive design best practices
-1. **Mobile first**: Start with mobile layout (1 column), then add media queries for larger screens
-2. **Breakpoints**: Use standard breakpoints (640px tablet, 1024px desktop)
-3. **Viewport meta tag**: Ensure `<meta name="viewport" content="width=device-width, initial-scale=1">`
-4. **Flexible images**: Use `max-width: 100%` to prevent overflow
-5. **Test on real devices**: Emulator sizes don't match real phone behavior
+```ts
+// src/stores/food.ts
+const data = ref<MealEntry[]>([]);
+const loading = ref(true);
 
-### Performance & accessibility
-Responsive design also improves performance:
-- Simpler layouts = fewer CSS calculations
-- Vertical scrolling is faster than horizontal layout shifts
-- Fewer media queries = faster style recalculation
+const suggestions = computed((): Suggestions => {
+  const dc: Record<string, number> = {};
+  data.value.forEach((r) => {
+    if (r.dish) dc[r.dish] = (dc[r.dish] ?? 0) + 1;
+  });
+  // ...
+});
+```
 
-Accessibility also benefits:
-- Large touch targets help users with motor control challenges
-- Clear visual hierarchy helps users understand content structure
-- Grouped information (by date) helps users navigate complex data
+---
 
-## 8. What to learn next
+## 3. Pinia — replacing React Context + custom hooks
 
-If you want to go deeper, study:
-- component composition and hooks patterns
-- React Router for page-level navigation
-- form validation and controlled components
-- offline-first apps and service workers
-- backend APIs and serverless functions
-- testing with React Testing Library and Jest
-- CSS Grid and Flexbox layout deep dive
-- web performance optimization
-- accessibility standards (WCAG 2.1)
+In React, BiteBook used `createContext` + `useContext` + custom hooks for shared state. Vue uses **Pinia stores**.
+
+### React → Vue mapping
+
+| React pattern | Vue / Pinia equivalent |
+|---|---|
+| `createContext` + `useContext` | `defineStore` + `useXxxStore()` |
+| `useState` | `ref` inside `defineStore` |
+| `useCallback`, `useMemo` | functions and `computed` inside store |
+| `useEffect` | `watch` / `watchEffect` / `onMounted` |
+| `ReactDOM.createPortal` | `<Teleport to="body">` |
+
+### Setup-style store pattern
+
+```ts
+// src/stores/toast.ts
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+
+export const useToastStore = defineStore('toast', () => {
+  const toast = ref<ToastState | null>(null);
+
+  const show = (msg: string, variant: 'success' | 'error' = 'success'): void => {
+    toast.value = { msg, variant, id: Date.now() };
+    setTimeout(() => { toast.value = null; }, 2800);
+  };
+
+  return { toast, show };
+});
+```
+
+### Using a store in a component
+
+```vue
+<script setup lang="ts">
+import { useToastStore } from '../stores/toast';
+
+const toastStore = useToastStore();
+</script>
+
+<template>
+  <div v-if="toastStore.toast">{{ toastStore.toast.msg }}</div>
+</template>
+```
+
+---
+
+## 4. Template syntax essentials
+
+### Conditional rendering
+
+```vue
+<!-- v-if / v-else-if / v-else -->
+<div v-if="loading">Loading…</div>
+<div v-else-if="error">Error: {{ error }}</div>
+<div v-else>Content</div>
+```
+
+### List rendering
+
+```vue
+<!-- v-for — always supply :key -->
+<div v-for="item in items" :key="item.id">
+  {{ item.name }}
+</div>
+```
+
+### Two-way binding with `v-model`
+
+```vue
+<!-- binds to modelValue prop + update:modelValue emit -->
+<AppInput v-model="dish" />
+```
+
+### Event handling
+
+```vue
+<button @click="save">Save</button>
+<div @click.self="close">…</div>  <!-- .self modifier -->
+<form @submit.prevent="submit">…</form>
+```
+
+### Dynamic classes
+
+```vue
+<div :class="['bb-btn', `bb-btn--${variant}`, { 'bb-btn--full': full }]" />
+```
+
+---
+
+## 5. Component communication
+
+### Props (parent → child)
+
+```ts
+// child
+const props = defineProps<{
+  meal: MealType;
+  existing?: MealEntry;
+}>();
+```
+
+```vue
+<!-- parent -->
+<MealCard :meal="'Lunch'" :existing="entry" />
+```
+
+### Emits (child → parent)
+
+```ts
+// child
+const emit = defineEmits<{ save: [entry: MealEntryInput]; close: [] }>();
+// ...
+emit('save', entryData);
+```
+
+```vue
+<!-- parent -->
+<MealCard @save="handleSave" />
+```
+
+### Slots (composition / content projection)
+
+```vue
+<!-- SectionHeading.vue has a default slot and a named slot -->
+<SectionHeading icon="📝">
+  Daily Log
+  <template #aside>
+    <span>Streak badge</span>
+  </template>
+</SectionHeading>
+```
+
+---
+
+## 6. Lifecycle hooks
+
+```ts
+import { onMounted, onUnmounted, watch } from 'vue';
+
+// Runs after the component is added to the DOM
+onMounted(() => {
+  renderCharts();
+});
+
+// Cleanup before the component is removed
+onUnmounted(() => {
+  chartInstance?.destroy();
+});
+
+// React to reactive data changes
+watch(
+  () => foodStore.data,
+  () => renderCharts(),
+  { deep: true },
+);
+```
+
+BiteBook uses `onMounted` / `onUnmounted` in `InsightsView.vue` to initialise and destroy Chart.js instances.
+
+---
+
+## 7. Teleport — moving DOM nodes
+
+Vue's `<Teleport>` replaces React's `createPortal`. It renders content at a different point in the DOM (e.g., directly under `<body>`) while keeping it inside the component's reactive scope.
+
+```vue
+<!-- AppModal.vue -->
+<template>
+  <Teleport to="body">
+    <div class="bb-modal-backdrop" @click.self="$emit('close')">
+      <div class="bb-modal-panel">
+        <slot />
+      </div>
+    </div>
+  </Teleport>
+</template>
+```
+
+---
+
+## 8. Transitions and animations
+
+Vue's `<Transition>` wraps a single element/component to animate enter/leave. BiteBook uses it for toasts and tab switching.
+
+```vue
+<Transition name="toast">
+  <div v-if="toast" class="bb-toast">{{ toast.msg }}</div>
+</Transition>
+```
+
+```css
+/* Transition classes: name-enter-from, name-leave-to, etc. */
+.toast-enter-active { animation: bb-toast-in 0.3s ease; }
+.toast-leave-active { transition: opacity 0.3s ease; }
+.toast-leave-to     { opacity: 0; }
+```
+
+For the view switch in `App.vue`:
+
+```vue
+<Transition name="fade-up" mode="out-in">
+  <LogView v-if="active === 'log'" />
+  <HistoryView v-else-if="active === 'history'" />
+</Transition>
+```
+
+---
+
+## 9. `v-model` on custom components
+
+Custom `v-model` in Vue 3 uses the `modelValue` prop + `update:modelValue` emit convention.
+
+```ts
+// AppInput.vue
+defineProps<{ modelValue?: string }>();
+defineEmits<{ 'update:modelValue': [value: string] }>();
+```
+
+```vue
+<input
+  :value="modelValue"
+  @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+/>
+```
+
+Usage:
+```vue
+<AppInput v-model="dish" />
+<!-- equivalent to -->
+<AppInput :modelValue="dish" @update:modelValue="dish = $event" />
+```
+
+---
+
+## 10. Async operations and `watch`
+
+BiteBook fetches Firestore data reactively using a `watch` on the auth user:
+
+```ts
+// App.vue
+watch(
+  () => authStore.user,
+  async (user) => {
+    if (user) {
+      await foodStore.fetchData();
+    } else {
+      foodStore.data = [];
+    }
+  },
+  { immediate: true },  // run on component mount too
+);
+```
+
+The `immediate: true` option fires the watcher synchronously on setup, so you don't need a separate `onMounted` call for the initial fetch.
+
+---
+
+## 11. Theme system
+
+BiteBook's dark-mode is entirely CSS-variable based. The `theme` store sets a `data-theme` attribute on `<html>`:
+
+```ts
+// stores/theme.ts
+const applyTheme = (t: ThemeValue): void => {
+  const root = document.documentElement;
+  if (t === 'system') {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  } else {
+    root.setAttribute('data-theme', t);
+  }
+};
+```
+
+CSS then picks up the overrides:
+
+```css
+/* src/styles/app.css */
+:root            { --bb-cream: #faf8f3; /* light values */ }
+[data-theme="dark"] { --bb-cream: #0a0e11; /* dark overrides */ }
+```
+
+---
+
+## 12. TypeScript patterns used
+
+### Typed props with generics
+
+```ts
+defineProps<{ entry: MealEntry; idx: string }>();
+```
+
+### Type narrowing in templates
+
+Because templates can't use TypeScript `as` casts, coerce at the emit site:
+
+```vue
+@switch="(tab) => (active = tab as ViewKey)"
+```
+
+### Non-null assertion in utilities
+
+```ts
+export const today = (): string => new Date().toISOString().split('T')[0]!;
+```
+
+---
+
+## Recommended Learning Path
+
+1. **Vue docs → Essentials** — https://vuejs.org/guide/essentials/
+2. **Vue docs → Composition API FAQ** — https://vuejs.org/guide/extras/composition-api-faq
+3. **Pinia docs** — https://pinia.vuejs.org/core-concepts/
+4. **Vue docs → Built-in components** (Transition, Teleport, KeepAlive)
+5. **Vite docs** — https://vite.dev/guide/
+
+---
+
+## Gotchas
+
+| Issue | Fix |
+|---|---|
+| `ref.value` vs template auto-unwrapping | In `<script setup>`, access `.value`; in `<template>`, just use the ref name |
+| Mutating props directly | Never mutate props — emit an event and let the parent update |
+| `v-for` without `:key` | Vue will warn and re-render inefficiently; always provide a unique `:key` |
+| Deep watchers | Use `{ deep: true }` only when you need to react to nested property changes |
+| Async in `onMounted` | Wrap with `void` or make it an `async` arrow: `onMounted(async () => { … })` |
+| `<Teleport>` target missing | The `to` target (`body`) must exist when the component renders; place Teleport inside `v-if` guards if needed |

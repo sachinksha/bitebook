@@ -1,11 +1,11 @@
 import type { MealType } from '../types';
 
-export const today = (): string => new Date().toISOString().split('T')[0];
+export const today = (): string => new Date().toISOString().split('T')[0]!;
 
 export const addDays = (s: string, n: number): string => {
   const d = new Date(s);
   d.setDate(d.getDate() + n);
-  return d.toISOString().split('T')[0];
+  return d.toISOString().split('T')[0]!;
 };
 
 export const daysAgo = (n: number): string => addDays(today(), -n);

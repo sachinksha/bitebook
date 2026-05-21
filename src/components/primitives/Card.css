@@ -1,9 +1,0 @@
-.card {
-  background: var(--bb-surface-primary);
-  border: 1px solid var(--bb-border);
-  border-radius: 22px;
-  padding: 12px 12px;
-  margin-bottom: 16px;
-  box-shadow: var(--bb-shadow-sm);
-  animation: fadeUp 0.28s ease both;
-}
