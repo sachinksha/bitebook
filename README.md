@@ -1,6 +1,6 @@
 # 🥗 BiteBook
 
-BiteBook is a modern React web application for tracking daily meals. It demonstrates modern web development best practices with React, Firebase, and Vite while providing real, user-facing functionality.
+BiteBook is a modern Vue.js web application for tracking daily meals. It demonstrates modern web development best practices with Vue 3 Composition API, Pinia state management, Firebase, and Vite while providing real, user-facing functionality.
 
 ## Project overview
 
@@ -15,11 +15,11 @@ BiteBook allows users to:
 ## Why this project is educational
 
 This repo is designed to teach several important web development concepts:
-- React component architecture and hooks
-- Context-based state sharing
+- Vue 3 Composition API component architecture
+- Pinia store-based state management
 - Cloud backend integration using Firebase Auth and Firestore
 - Build tooling with Vite
-- Error handling and mobile-safe storage fallbacks
+- Error handling and responsive storage patterns
 - Deployment on Vercel
 
 ## Live demo
@@ -49,7 +49,8 @@ The app is deployed at:
 
 ## Technology stack
 
-- **React 19** — component-driven UI
+- **Vue 3** — reactive component framework with Composition API
+- **Pinia** — state management store
 - **Vite** — fast dev server and build tool
 - **Firebase Auth** — Google login and authentication
 - **Firebase Firestore** — cloud database for meal storage
@@ -60,13 +61,13 @@ The app is deployed at:
 ## File structure
 
 Important files and folders:
-- `src/main.jsx` — entry point, mounts the React app, wraps it in `AuthProvider`
-- `src/App.jsx` — root app component, user gating, view rendering
-- `src/context/` — shared React contexts and authentication provider
-- `src/hooks/` — custom hook logic for data and UI state
-- `src/components/` — UI building blocks and page views
+- `src/main.ts` — entry point, mounts the Vue app with Pinia
+- `src/App.vue` — root app component, user gating, view rendering
+- `src/stores/` — Pinia stores for state management (auth, food, toast, theme, mealContext)
+- `src/composables/` — composable functions for reusable logic
+- `src/components/` — Vue SFC components organized by primitives, layout, features, and views
 - `src/utils/` — helper functions for persistence and formatting
-- `src/firebase.js` — Firebase project initialization
+- `src/firebase.ts` — Firebase project initialization
 - `docs/LEARNING.md` — in-depth documentation and learning guide
 
 ## Setup and running locally
@@ -98,18 +99,16 @@ To run the app with Firebase locally:
 2. Enable Google authentication in `Authentication` -> `Sign-in method`
 3. Create a Firestore database in your Firebase project
 4. Add your Vercel or local domain under `Authentication` -> `Authorized domains`
-5. Update `src/firebase.js` with your Firebase config values
+5. Update `src/firebase.ts` with your Firebase config values from environment variables
 
-Example `src/firebase.js` config:
-```js
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID",
-};
+Example environment setup in `.env.local`:
+```
+VITE_FIREBASE_API_KEY=YOUR_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN=YOUR_PROJECT.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=YOUR_PROJECT_ID
+VITE_FIREBASE_STORAGE_BUCKET=YOUR_PROJECT.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=YOUR_SENDER_ID
+VITE_FIREBASE_APP_ID=YOUR_APP_ID
 ```
 
 ### Firestore security rules
@@ -136,8 +135,9 @@ The Vercel deployment uses the `main` branch and automatically rebuilds when upd
 
 ## Learning resources
 
-This repo is not just an app — it is also a learning resource.
-- React docs: https://react.dev/
+This repo is not just an app — it is also a learning resource:
+- Vue 3 docs: https://vuejs.org/
+- Pinia docs: https://pinia.vuejs.org/
 - JavaScript guide: https://javascript.info/
 - Firebase docs: https://firebase.google.com/docs
 - Vite docs: https://vitejs.dev/

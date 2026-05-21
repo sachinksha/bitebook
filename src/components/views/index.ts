@@ -1,4 +1,4 @@
-export { LogView } from "./LogView";
-export { HistoryView } from "./HistoryView";
-export { InsightsView } from "./InsightsView";
-export { DataView } from "./DataView";
+export { default as LogView } from './LogView.vue';
+export { default as HistoryView } from './HistoryView.vue';
+export { default as InsightsView } from './InsightsView.vue';
+export { default as DataView } from './DataView.vue';
