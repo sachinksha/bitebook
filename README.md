@@ -112,6 +112,18 @@ VITE_FIREBASE_MEASUREMENT_ID=YOUR_MEASUREMENT_ID
 
 For the live site, set the same variables in the Cloudflare Pages project (Settings → Variables and secrets, Production).
 
+### Try it locally without a Firebase account
+
+The Firebase emulators stand in for sign-in and the database on your machine, with made-up data. Nothing touches the live project. They need Java 21 or newer; the npm script runs the Firebase CLI on Node 24 for you.
+
+```sh
+npm run emulators        # terminal 1: Auth + Firestore emulators (UI at http://127.0.0.1:4000)
+npm run seed:emulator    # terminal 2: a "Demo User" and ~5 weeks of sample meals
+npm run dev:emulator     # the app, using .env.emulator
+```
+
+Click sign in and pick **Demo User** in the emulator's account picker. Re-run the seed script to reset the data.
+
 ### Firestore security rules
 
 Use these rules to ensure users only access their own meals:

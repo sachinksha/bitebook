@@ -9,7 +9,10 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "emulators": "npx -y -p node-linux-x64@24 -p firebase-tools@latest -- firebase emulators:start --project demo-bitebook",
+    "dev:emulator": "vite --mode emulator",
+    "seed:emulator": "node scripts/seed-emulator.mjs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",
