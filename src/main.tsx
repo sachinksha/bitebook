@@ -4,7 +4,6 @@ import './App.css';
 import BiteBook from './App';
 import { AuthProvider } from './context/AuthProvider';
 import ThemeProvider from './context/ThemeProvider';
-import { Analytics } from '@vercel/analytics/react';
 
 
 const rootElement = document.getElementById('root');
@@ -17,7 +16,6 @@ createRoot(rootElement).render(
     <AuthProvider>
       <ThemeProvider>
         <BiteBook />
-          <Analytics />
       </ThemeProvider>
     </AuthProvider>
   </StrictMode>,

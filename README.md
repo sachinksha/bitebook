@@ -20,12 +20,12 @@ This repo is designed to teach several important web development concepts:
 - Cloud backend integration using Firebase Auth and Firestore
 - Build tooling with Vite
 - Error handling and mobile-safe storage fallbacks
-- Deployment on Vercel
+- Deployment on Cloudflare Pages
 
 ## Live demo
 
 The app is deployed at:
-- https://bitebook-six.vercel.app/
+- https://bitebook.sachinkiranshah.com/
 
 ## Feature summary
 
@@ -55,7 +55,7 @@ The app is deployed at:
 - **Firebase Firestore** — cloud database for meal storage
 - **Chart.js** — data visualization
 - **XLSX** — Excel import/export
-- **Vercel** — deployment platform
+- **Cloudflare Pages** — hosting, rebuilt on every push to `main`
 
 ## File structure
 
@@ -97,20 +97,20 @@ To run the app with Firebase locally:
 1. Create a Firebase project at https://console.firebase.google.com/
 2. Enable Google authentication in `Authentication` -> `Sign-in method`
 3. Create a Firestore database in your Firebase project
-4. Add your Vercel or local domain under `Authentication` -> `Authorized domains`
-5. Update `src/firebase.js` with your Firebase config values
+4. Add your site's domain (and `localhost`) under `Authentication` -> `Authorized domains`
+5. Put your Firebase web config in `.env.local` (git-ignored). `src/firebase.ts` reads these at build time:
 
-Example `src/firebase.js` config:
-```js
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID",
-};
+```sh
+VITE_FIREBASE_API_KEY=YOUR_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN=YOUR_PROJECT.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=YOUR_PROJECT_ID
+VITE_FIREBASE_STORAGE_BUCKET=YOUR_PROJECT.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=YOUR_SENDER_ID
+VITE_FIREBASE_APP_ID=YOUR_APP_ID
+VITE_FIREBASE_MEASUREMENT_ID=YOUR_MEASUREMENT_ID
 ```
+
+For the live site, set the same variables in the Cloudflare Pages project (Settings → Variables and secrets, Production).
 
 ### Firestore security rules
 
@@ -129,10 +129,10 @@ service cloud.firestore {
 
 ## Deployment
 
-This app is ready for Vercel deployment and currently lives at:
-- https://bitebook-six.vercel.app/
+The app is hosted on Cloudflare Pages and lives at:
+- https://bitebook.sachinkiranshah.com/
 
-The Vercel deployment uses the `main` branch and automatically rebuilds when updated.
+Cloudflare Pages builds the `main` branch (`npm run build`, output `dist`) and rebuilds on every push. The old address, bitebook-six.vercel.app, redirects there.
 
 ## Learning resources
 
