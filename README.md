@@ -196,3 +196,13 @@ If you want to extend this project, possible improvements include:
 - adding user settings/profile pages
 - using server-side rendering or serverless functions
 - improving import validation and error handling
+
+## License
+
+Copyright (C) 2026 Sachin Kiran Shah.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).
+
+Third-party libraries keep their own licences.
+
+Versions up to and including commit `718b289` were released under the MIT License.
