@@ -50,3 +50,11 @@
 .data-view-info-list strong {
   color: var(--bb-text-secondary);
 }
+
+.data-view-version {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--bb-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}

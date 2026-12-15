@@ -166,6 +166,10 @@ export function DataView() {
           </li>
         </ol>
       </div>
+
+      <p className="data-view-version" title={`Build ${__APP_BUILD__}`}>
+        BiteBook v{__APP_VERSION__}
+      </p>
     </Card>
   );
 }

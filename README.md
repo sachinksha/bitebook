@@ -197,6 +197,16 @@ If you want to extend this project, possible improvements include:
 - using server-side rendering or serverless functions
 - improving import validation and error handling
 
+## Versions
+
+Each release has a version number (`version` in package.json) and a git tag like `v1.2.0`. The app shows it at the bottom of the Data tab, with the exact commit in its tooltip. Every push to `main` still deploys; the commit tells those deploys apart, and the version names the releases worth naming.
+
+- **Patch** (1.0.**1**): fixes only.
+- **Minor** (1.**1**.0): something new or changed that users would notice.
+- **Major** (**2**.0.0): breaks something users had: their stored meals or the import template.
+
+To release, with everything committed: `npm version patch` (or `minor`, `major`) updates package.json, commits and tags it; then `git push --follow-tags`. Pushing a tag on its own never deploys.
+
 ## License
 
 Copyright (C) 2026 Sachin Kiran Shah.
